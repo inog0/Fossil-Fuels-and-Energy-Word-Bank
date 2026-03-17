@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Fossil Fuels and Energy</title>
+<style>
+body{
+  font-family: Arial, sans-serif;
+  background:#dff5e1;
+  margin:0;
+  padding:20px;
+  color:#1f1f1f;
+  overflow:hidden;
+}
+h1{
+  text-align:center;
+  font-size:42px;
+  margin:5px;
+  color:#1b4332;
+}
+.subtitle{
+  text-align:center;
+  font-size:22px;
+  margin-bottom:20px;
+  color:#2d6a4f;
+}
+.main{
+  display:flex;
+  gap:40px;
+  max-width:1400px;
+  margin:auto;
+  align-items:flex-start;
+}
+/* Sentences */
+.sentences{
+  flex:2;
+  font-size:24px; /* slightly smaller than before */
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+}
+.blank{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:150px;
+  min-height:38px;
+  border-bottom:4px solid #333;
+  padding:3px 4px;
+  margin:0 4px;
+}
+.filled{
+  background:#2d6a4f;
+  color:white;
+  border-radius:10px;
+  padding:6px 12px;
+  font-weight:bold;
+}
+/* Word bank */
+.word-bank{
+  flex:1;
+  background:white;
+  padding:18px;
+  border-radius:12px;
+  box-shadow:0 0 10px rgba(0,0,0,0.15);
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-start;
+}
+.word-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+  margin-top:10px;
+}
+.word{
+  font-size:22px;
+  background:#2d6a4f;
+  color:white;
+  padding:10px;
+  border-radius:10px;
+  cursor:grab;
+  text-align:center;
+}
+.word:hover{
+  background:#1b4332;
+}
+/* Buttons moved lower */
+.buttons{
+  margin-top:auto;
+  padding-top:20px;
+  text-align:center;
+}
+button{
+  font-size:18px;
+  padding:10px 20px;
+  margin:8px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+}
+.reset{background:#f4a261;color:white;}
+.reveal{background:#457b9d;color:white;}
+/* Wrong shake */
+@keyframes shake{
+0%{transform:translateX(0)}
+25%{transform:translateX(-5px)}
+50%{transform:translateX(5px)}
+75%{transform:translateX(-5px)}
+100%{transform:translateX(0)}
+}
+.wrong{animation:shake .3s;}
+/* Confetti */
+.confetti{
+position:fixed;
+width:10px;
+height:10px;
+top:-10px;
+opacity:1;
+animation:fall 2.2s linear forwards;
+}
+@keyframes fall{
+0%{transform:translateY(-10px) rotate(0deg);opacity:1;}
+100%{transform:translateY(100vh) rotate(720deg);opacity:0;}
+}
+/* Celebration */
+#celebration{
+position:fixed;
+top:40%;
+left:50%;
+transform:translate(-50%,-50%);
+background:white;
+padding:30px 60px;
+border-radius:15px;
+font-size:40px;
+font-weight:bold;
+color:#2d6a4f;
+box-shadow:0 0 20px rgba(0,0,0,0.3);
+display:none;
+}
+</style>
+</head>
+<body>
+
+<h1>Fossil Fuels and Energy</h1>
+<div class="subtitle">Drag the missing word from the word bank to complete the sentence</div>
+
+<div class="main">
+
+<div class="sentences">
+<div>1) Fossil fuels come from ancient <span class="blank" data-answer="plants"></span> and animals</div>
+<div>2) <span class="blank" data-answer="coal"></span>, oil and gas are common fossil fuels</div>
+<div>3) Fossil fuels are <span class="blank" data-answer="non-renewable"></span> because they can run out</div>
+<div>4) Burning fossil fuels causes air <span class="blank" data-answer="pollution"></span></div>
+<div>5) We use fossil fuels to make <span class="blank" data-answer="electricity"></span> for homes and schools</div>
+<div>6) Cars and trucks use <span class="blank" data-answer="fuel"></span> made from fossil fuels to move</div>
+<div>7) Getting fossil fuels from underground can cause <span class="blank" data-answer="accidents"></span></div>
+<div>8) Some people want to use <span class="blank" data-answer="clean"></span> energy to protect the earth</div>
+</div>
+
+<div class="word-bank">
+<strong style="font-size:22px;">Word Bank</strong>
+<div class="word-grid" id="wordGrid">
+<div class="word" draggable="true">plants</div>
+<div class="word" draggable="true">coal</div>
+<div class="word" draggable="true">non-renewable</div>
+<div class="word" draggable="true">pollution</div>
+<div class="word" draggable="true">electricity</div>
+<div class="word" draggable="true">fuel</div>
+<div class="word" draggable="true">accidents</div>
+<div class="word" draggable="true">clean</div>
+<div class="word" draggable="true">plastic</div>
+<div class="word" draggable="true">metal</div>
+</div>
+<div class="buttons">
+<button class="reset" onclick="resetGame()">Reset Game</button>
+<button class="reveal" onclick="revealAnswers()">Reveal Answers</button>
+</div>
+</div>
+
+</div>
+
+<div id="celebration">🎉 Great Job Class! 🎉</div>
+
+<script>
+let draggedWord=null;
+let correctCount=0;
+const blanks=document.querySelectorAll(".blank");
+
+function attachDrag(){
+  document.querySelectorAll(".word").forEach(word=>{
+    word.addEventListener("dragstart",()=>{draggedWord=word;});
+  });
+}
+attachDrag();
+
+blanks.forEach(blank=>{
+  blank.addEventListener("dragover",e=>e.preventDefault());
+  blank.addEventListener("drop",function(){
+    if(this.innerText!=="") return;
+    if(this.dataset.answer===draggedWord.innerText){
+      this.innerHTML="<span class='filled'>"+draggedWord.innerText+"</span>";
+      draggedWord.style.display="none";
+      correctCount++;
+      confetti();
+      if(correctCount===8) bigCelebration();
+    }else{
+      this.classList.add("wrong");
+      setTimeout(()=>{
+        this.classList.remove("wrong");
+        draggedWord.style.transform="scale(1.1)";
+        setTimeout(()=>draggedWord.style.transform="scale(1)",200);
+      },300);
+    }
+  });
+});
+
+function confetti(){
+  for(let i=0;i<25;i++){
+    let piece=document.createElement("div");
+    piece.className="confetti";
+    piece.style.left=Math.random()*100+"vw";
+    piece.style.backgroundColor=
+      ["red","yellow","blue","green","purple","orange"][Math.floor(Math.random()*6)];
+    piece.style.animationDuration=(Math.random()*1.5+1.5)+"s";
+    document.body.appendChild(piece);
+    setTimeout(()=>piece.remove(),2200);
+  }
+}
+
+function bigCelebration(){
+  let message=document.getElementById("celebration");
+  message.style.display="block";
+  for(let i=0;i<120;i++){ setTimeout(confetti,i*10); }
+  setTimeout(()=>{ message.style.display="none"; },5000);
+}
+
+function shuffleWords(){
+  const bank=document.getElementById("wordGrid");
+  const words=Array.from(bank.children);
+  words.sort(()=>Math.random()-0.5);
+  words.forEach(word=>{ word.style.display="block"; bank.appendChild(word); });
+}
+
+function resetGame(){
+  correctCount=0;
+  document.getElementById("celebration").style.display="none";
+  blanks.forEach(blank=>{ blank.innerHTML=""; });
+  shuffleWords();
+  attachDrag();
+}
+
+function revealAnswers(){
+  blanks.forEach(blank=>{ blank.innerHTML="<span class='filled'>"+blank.dataset.answer+"</span>"; });
+}
+
+window.onload=shuffleWords;
+</script>
+
+</body>
+</html>
+```
